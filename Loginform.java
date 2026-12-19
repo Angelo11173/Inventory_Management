@@ -5,6 +5,7 @@ import java.sql.*;
 public class Loginform extends JFrame {
     private JTextField txtUsername;
     private JPasswordField txtPassword;
+    private Statement DBConnection;
 
     public Loginform() {
         setTitle("Inventory Management System - Login");
