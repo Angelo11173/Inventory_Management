@@ -63,10 +63,10 @@ public class DashboardForm extends JFrame {
         showDashboardHome();
 
         btnDashboard.addActionListener(e -> showDashboardHome());
-        btnProducts.addActionListener(e -> switchPanel(new ProductsPanel()));
+        btnProducts.addActionListener(e -> switchPanel(new Productpanel()));
         btnCategories.addActionListener(e -> switchPanel(new CategoriesPanel()));
         btnSuppliers.addActionListener(e -> switchPanel(new SuppliersPanel()));
-        btnStock.addActionListener(e -> switchPanel(new StockTransactionsPanel()));
+        btnStock.addActionListener(e -> switchPanel(new stocktransactionpanel()));
         btnReports.addActionListener(e -> switchPanel(new InventoryReportsPanel()));
 
         btnLogout.addActionListener(e -> {
