@@ -6,75 +6,111 @@ public class Loginform extends JFrame {
     private JTextField txtUsername;
     private JPasswordField txtPassword;
     private JComboBox<String> cmbRole;
+    private JCheckBox chkShowPass;
 
     public Loginform() {
-        setTitle("Inventory Management System - Login");
-        setSize(400, 340);
+        setTitle("Inventory Management System - Secure Login");
+        setSize(450, 380);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        setLayout(null);
         setResizable(false);
+        setLayout(new BorderLayout());
 
-        JLabel lblTitle = new JLabel("INVENTORY MANAGEMENT SYSTEM", SwingConstants.CENTER);
-        lblTitle.setFont(new Font("Arial", Font.BOLD, 15));
-        lblTitle.setBounds(20, 20, 360, 30);
-        add(lblTitle);
+        JPanel headerPanel = new JPanel();
+        headerPanel.setBackground(new Color(33, 37, 41));
+        headerPanel.setPreferredSize(new Dimension(450, 65));
+        headerPanel.setLayout(new GridBagLayout());
 
-        // Role Selection (Admin or Staff)
-        JLabel lblRole = new JLabel("Login As:");
-        lblRole.setBounds(50, 75, 100, 25);
-        add(lblRole);
+        JLabel lblTitle = new JLabel("INVENTORY MANAGEMENT SYSTEM");
+        lblTitle.setForeground(Color.WHITE);
+        lblTitle.setFont(new Font("Arial", Font.BOLD, 18));
+        headerPanel.add(lblTitle);
+        add(headerPanel, BorderLayout.NORTH);
 
-        String[] roles = {"Admin", "Staff"};
-        cmbRole = new JComboBox<>(roles);
-        cmbRole.setBounds(150, 75, 180, 25);
-        add(cmbRole);
+        JPanel formPanel = new JPanel(null);
+        formPanel.setBackground(Color.WHITE);
+
+        JLabel lblRole = new JLabel("Select Account Role:");
+        lblRole.setFont(new Font("Arial", Font.BOLD, 13));
+        lblRole.setBounds(50, 25, 150, 25);
+        formPanel.add(lblRole);
+
+        cmbRole = new JComboBox<>(new String[]{"Admin", "Staff"});
+        cmbRole.setFont(new Font("Arial", Font.PLAIN, 13));
+        cmbRole.setBounds(200, 25, 190, 28);
+        formPanel.add(cmbRole);
 
         JLabel lblUser = new JLabel("Username:");
-        lblUser.setBounds(50, 115, 100, 25);
-        add(lblUser);
+        lblUser.setFont(new Font("Arial", Font.BOLD, 13));
+        lblUser.setBounds(50, 70, 150, 25);
+        formPanel.add(lblUser);
 
         txtUsername = new JTextField();
-        txtUsername.setBounds(150, 115, 180, 25);
-        add(txtUsername);
+        txtUsername.setFont(new Font("Arial", Font.PLAIN, 13));
+        txtUsername.setBounds(200, 70, 190, 28);
+        formPanel.add(txtUsername);
 
         JLabel lblPass = new JLabel("Password:");
-        lblPass.setBounds(50, 155, 100, 25);
-        add(lblPass);
+        lblPass.setFont(new Font("Arial", Font.BOLD, 13));
+        lblPass.setBounds(50, 115, 150, 25);
+        formPanel.add(lblPass);
 
         txtPassword = new JPasswordField();
-        txtPassword.setBounds(150, 155, 180, 25);
-        add(txtPassword);
+        txtPassword.setFont(new Font("Arial", Font.PLAIN, 13));
+        txtPassword.setBounds(200, 115, 190, 28);
+        formPanel.add(txtPassword);
 
-        JButton btnLogin = new JButton("Login");
-        btnLogin.setBounds(150, 205, 85, 30);
-        add(btnLogin);
+        chkShowPass = new JCheckBox("Show Password");
+        chkShowPass.setBackground(Color.WHITE);
+        chkShowPass.setFont(new Font("Arial", Font.PLAIN, 12));
+        chkShowPass.setBounds(200, 150, 150, 25);
+        formPanel.add(chkShowPass);
 
-        JButton btnClear = new JButton("Clear");
-        btnClear.setBounds(245, 205, 85, 30);
-        add(btnClear);
+        JButton btnLogin = new JButton("LOGIN");
+        btnLogin.setBackground(new Color(13, 110, 253));
+        btnLogin.setForeground(Color.WHITE);
+        btnLogin.setFont(new Font("Arial", Font.BOLD, 13));
+        btnLogin.setBounds(200, 195, 90, 35);
+        formPanel.add(btnLogin);
+
+        JButton btnClear = new JButton("CLEAR");
+        btnClear.setBackground(new Color(108, 117, 125));
+        btnClear.setForeground(Color.WHITE);
+        btnClear.setFont(new Font("Arial", Font.BOLD, 13));
+        btnClear.setBounds(300, 195, 90, 35);
+        formPanel.add(btnClear);
+
+        add(formPanel, BorderLayout.CENTER);
+
+        chkShowPass.addActionListener(e -> {
+            if (chkShowPass.isSelected()) {
+                txtPassword.setEchoChar((char) 0);
+            } else {
+                txtPassword.setEchoChar('•');
+            }
+        });
 
         btnClear.addActionListener(e -> {
             txtUsername.setText("");
             txtPassword.setText("");
             cmbRole.setSelectedIndex(0);
+            txtUsername.requestFocus();
         });
 
-        btnLogin.addActionListener(e -> login());
+        btnLogin.addActionListener(e -> authenticateUser());
         getRootPane().setDefaultButton(btnLogin);
     }
 
-    private void login() {
+    private void authenticateUser() {
         String selectedRole = cmbRole.getSelectedItem().toString();
         String username = txtUsername.getText().trim();
         String password = new String(txtPassword.getPassword()).trim();
 
         if (username.isEmpty() || password.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please enter username and password.", "Missing Input", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Please enter both username and password.", "Input Required", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        // I-check ang username, password, ug role sa database
         String sql = "SELECT * FROM users WHERE username = ? AND password = ? AND LOWER(role) = LOWER(?)";
 
         try (Connection con = DBConnection.getConnection();
@@ -86,20 +122,16 @@ public class Loginform extends JFrame {
             ResultSet rs = pst.executeQuery();
 
             if (rs.next()) {
-                String name = rs.getString("full_name");
+                String fullName = rs.getString("full_name");
                 String role = rs.getString("role");
-                
-                JOptionPane.showMessageDialog(this, "Welcome, " + name + " (" + role + ")!", "Login Success", JOptionPane.INFORMATION_MESSAGE);
-                
-                // Pwede nimo ni i-separate kung lahi ang AdminDashboard ug StaffDashboard
-                new DashboardForm(name, role).setVisible(true);
+                JOptionPane.showMessageDialog(this, "Welcome, " + fullName + "!\nLogged in as: " + role, "Login Successful", JOptionPane.INFORMATION_MESSAGE);
+                new DashboardForm(fullName, role).setVisible(true);
                 dispose();
             } else {
-                JOptionPane.showMessageDialog(this, "Invalid credentials or you do not have " + selectedRole + " access.", "Access Denied", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Invalid credentials or you do not have " + selectedRole + " privileges.", "Access Denied", JOptionPane.ERROR_MESSAGE);
             }
-
         } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Database error: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Database Connection Error:\n" + ex.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
