@@ -95,7 +95,7 @@ public class Productpanel extends Abstractodulepanel {
         btnSearch.addActionListener(e -> loadData(txtSearch.getText().trim()));
         btnAdd.addActionListener(e -> insertProduct());
         btnUpdate.addActionListener(e -> updateProduct());
-        btnDelete.addActionListener(e -> deleteproduct());
+        btnDelete.addActionListener(e -> deleteProduct());
         btnClear.addActionListener(e -> clearForm());
     }
 
@@ -179,7 +179,7 @@ public class Productpanel extends Abstractodulepanel {
         }
     }
 
-    private void updateProduct() {
+   private void updateProduct() {
         if (selectedProductId == -1) {
             showError("Please select a product from the table to update.");
             return;
@@ -198,7 +198,50 @@ public class Productpanel extends Abstractodulepanel {
                     pst.setString(1, name);
                     pst.setInt(2, cat.getCategoryId());
                     pst.setInt(3, sup.getSupplierId());
+                    pst.setDouble(4, price);
+                    pst.setInt(5, stock);
+                    pst.setInt(6, selectedProductId);
+                    pst.executeUpdate();
+                    showSuccess("Product updated successfully!");
+                    loadData("");
+                    clearForm();
+                }
+            }
+        } catch (NumberFormatException ex) {
+            showError("Please enter valid numbers for Price and Stock.");
+        } catch (SQLException ex) {
+            showError("Database Error: " + ex.getMessage());
+        }
+    }
 
-                     }
-                    }
-                }                         
+    private void deleteProduct() {
+        if (selectedProductId == -1) {
+            showError("Please select a product from the table to delete.");
+            return;
+        }
+        if (showConfirm("Are you sure you want to delete this product?")) {
+            String sql = "DELETE FROM products WHERE product_id=?";
+            try (Connection con = DBConnection.getConnection();
+                 PreparedStatement pst = con.prepareStatement(sql)) {
+                pst.setInt(1, selectedProductId);
+                pst.executeUpdate();
+                showSuccess("Product deleted successfully!");
+                loadData("");
+                clearForm();
+            } catch (SQLException ex) {
+                showError("Database Error: " + ex.getMessage());
+            }
+        }
+    }
+
+    @Override
+    public void clearForm() {
+        selectedProductId = -1;
+        txtName.setText("");
+        if (cmbCategory.getItemCount() > 0) cmbCategory.setSelectedIndex(0);
+        if (cmbSupplier.getItemCount() > 0) cmbSupplier.setSelectedIndex(0);
+        txtPrice.setText("");
+        txtStock.setText("");
+        tblProducts.clearSelection();
+    }
+}
