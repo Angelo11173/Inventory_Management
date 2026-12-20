@@ -8,6 +8,11 @@ public class DBConnection {
     private static final String PASS = "";
 
     public static Connection getConnection() throws SQLException {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("MySQL JDBC Driver not found. Please add mysql-connector-j to your project.", e);
+        }
         return DriverManager.getConnection(URL, USER, PASS);
     }
 }
